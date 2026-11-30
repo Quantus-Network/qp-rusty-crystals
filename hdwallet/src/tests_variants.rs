@@ -8,7 +8,7 @@ use alloc::string::ToString;
 
 pub(crate) const MNEMONIC: &str =
 	"rocket primary way job input cactus submit menu zoo burger rent impose";
-const PATH: &str = "m/44'/189189'/0'/0'/0'";
+pub(crate) const PATH: &str = "m/44'/189189'/0'/0'/0'";
 
 /// Test helper: stretch [`MNEMONIC`] into a fresh seed.
 pub(crate) fn test_seed() -> crate::SensitiveBytes64 {
@@ -20,14 +20,11 @@ pub(crate) fn test_seed() -> crate::SensitiveBytes64 {
 /// Per-variant coverage: derivation is deterministic, mnemonic and seed
 /// entrypoints agree, and the derived keypair signs and verifies.
 macro_rules! variant_tests {
-	($mod_name:ident, $feature:literal, $index:literal) => {
+	($mod_name:ident, $feature:literal) => {
 		#[cfg(feature = $feature)]
 		mod $mod_name {
-			use super::{test_seed, MNEMONIC};
+			use super::{test_seed, MNEMONIC, PATH};
 			use crate::$mod_name::{derive_key_from_mnemonic, Keypair};
-
-			const PATH: &str = concat!("m/44'/189189'/0'/0'/", $index);
-			const OTHER_PATH: &str = concat!("m/44'/189189'/1'/0'/", $index);
 
 			#[test]
 			fn derivation_is_deterministic_and_matches_seed_entrypoint() {
@@ -56,7 +53,8 @@ macro_rules! variant_tests {
 			#[test]
 			fn different_paths_derive_different_keys() {
 				let mut other = Keypair::zeroed();
-				derive_key_from_mnemonic(MNEMONIC, None, OTHER_PATH, &mut other).unwrap();
+				derive_key_from_mnemonic(MNEMONIC, None, "m/44'/189189'/1'/0'/0'", &mut other)
+					.unwrap();
 				let mut base = Keypair::zeroed();
 				derive_key_from_mnemonic(MNEMONIC, None, PATH, &mut base).unwrap();
 				assert_ne!(base.public().bytes.to_vec(), other.public().bytes.to_vec());
@@ -73,16 +71,16 @@ macro_rules! variant_tests {
 	};
 }
 
-variant_tests!(ml_dsa_44, "ml-dsa-44", "0'");
-variant_tests!(ml_dsa_65, "ml-dsa-65", "0'");
-variant_tests!(ml_dsa_87, "ml-dsa-87", "0'");
+variant_tests!(ml_dsa_44, "ml-dsa-44");
+variant_tests!(ml_dsa_65, "ml-dsa-65");
+variant_tests!(ml_dsa_87, "ml-dsa-87");
 // The small-signature sets sign too slowly for an unoptimized test build.
-variant_tests!(slh_dsa_sha2_128f, "slh-dsa", "2'");
-variant_tests!(slh_dsa_shake_128f, "slh-dsa", "2'");
-variant_tests!(slh_dsa_sha2_192f, "slh-dsa", "3'");
-variant_tests!(slh_dsa_shake_192f, "slh-dsa", "3'");
-variant_tests!(slh_dsa_sha2_256f, "slh-dsa", "4'");
-variant_tests!(slh_dsa_shake_256f, "slh-dsa", "4'");
+variant_tests!(slh_dsa_sha2_128f, "slh-dsa");
+variant_tests!(slh_dsa_shake_128f, "slh-dsa");
+variant_tests!(slh_dsa_sha2_192f, "slh-dsa");
+variant_tests!(slh_dsa_shake_192f, "slh-dsa");
+variant_tests!(slh_dsa_sha2_256f, "slh-dsa");
+variant_tests!(slh_dsa_shake_256f, "slh-dsa");
 
 /// The same mnemonic and path must yield *independent* keys per parameter set
 /// (FIPS 204 keygen absorbs `(k, ℓ)` into the seed expansion, so this holds by
