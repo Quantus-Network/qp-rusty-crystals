@@ -47,24 +47,6 @@ let mut keypair = Keypair::zeroed();
 derive_key_from_mnemonic(&mnemonic, None, "m/44'/189189'/0'/0'/4'", &mut keypair)?;
 ```
 
-The last path index names the signature scheme and its strength. SLH-DSA has
-one index per security strength. A key is only derived at
-`m/purpose'/189189'/account'/change'/index'` with the index of its strength.
-A path with another coin type, depth or last index fails with
-`InvalidSlhDsaPath`. The purpose is not checked. The wallets use `44'`. Each
-module exports its index as `ADDRESS_INDEX`.
-
-| Last index | Scheme |
-|------------|--------|
-| `0'` | ML-DSA-87 |
-| `1'` | ML-DSA-65 |
-| `2'` | SLH-DSA, 128-bit sets (`128s`, `128f`) |
-| `3'` | SLH-DSA, 192-bit sets (`192s`, `192f`) |
-| `4'` | SLH-DSA, 256-bit sets (`256s`, `256f`) |
-
-The ML-DSA rows are a convention of the wallets. This crate does not enforce
-them. Wormhole keys are told apart by their coin type (`189189189'`) instead.
-
 The 32 bytes of path entropy are expanded with SHAKE256 into the SLH-DSA key
 generation seed `SK.seed || SK.prf || PK.seed`:
 
@@ -72,9 +54,13 @@ generation seed `SK.seed || SK.prf || PK.seed`:
 seed = SHAKE256("qp-rusty-crystals-hdwallet/slh-dsa-seed/" || name || entropy)
 ```
 
-`name` is the parameter set name, for example `SLH-DSA-SHA2-256s`. The four
-parameter sets of one strength share a path. The name gives each of them an
-independent key.
+`name` is the parameter set name, for example `SLH-DSA-SHA2-256s`. It gives
+every parameter set an independent key at every path, and an SLH-DSA key is
+independent of the ML-DSA key at the same path. Which path holds which scheme
+is a convention of the wallets, not of this crate: the Quantus wallets put the
+scheme in the last index (`0'` ML-DSA-87, `1'` ML-DSA-65) and are free to
+extend that to SLH-DSA. Wormhole keys are the one exception; they are told
+apart by their coin type (`189189189'`).
 
 ## Standard expected derivation path
 We use 44 for purpose, 189189 for coin type (Quantus), and account index for account
