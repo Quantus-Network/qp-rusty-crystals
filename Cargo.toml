@@ -21,7 +21,7 @@ hmac = { version = "=0.12.1", default-features = false }
 # Painted-stack probe used by the stack-zeroization regression tests.
 psm = { version = "=0.1.31" }
 qp-poseidon-core = { version = "=3.1.0", default-features = false }
-qp-rusty-crystals-dilithium = { path = "./dilithium", version = "4.1.1", default-features = false }
+qp-rusty-crystals-dilithium = { path = "./dilithium", version = "5.0.0", default-features = false }
 qp-rusty-crystals-hdwallet = { path = "./hdwallet", version = "4.1.1", default-features = false }
 qp-rusty-crystals-sphincs = { path = "./sphincs", version = "0.1.0", default-features = false }
 qp-rusty-crystals-test-utils = { path = "./test-utils" }
