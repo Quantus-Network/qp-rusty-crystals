@@ -1,0 +1,11 @@
+[package]
+name = "slh-spike"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Standalone from the workspace so Charon can use its own nightly.
+[workspace]
+
+[package.metadata.charon]
+preset = "aeneas"
